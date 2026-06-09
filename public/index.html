@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brain-as-a-Service</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <div class="brand">
+          <div class="logo">◆</div>
+          <div>
+            <div class="brand-name">Brain</div>
+            <div class="brand-sub">as a service</div>
+          </div>
+        </div>
+        <button id="portkeyChip" class="portkey-chip" title="Connect your Claude credential">
+          <span class="dot"></span><span id="portkeyChipText">Connect Portkey</span>
+        </button>
+        <button id="newBrainBtn" class="btn primary block">+ New brain</button>
+        <div id="brainList" class="brain-list"></div>
+        <div class="sidebar-foot">
+          <a href="/docs" target="_blank" rel="noopener">📖 Integration guide</a>
+          <div class="foot-sub">Claude · Portkey → Bedrock · MCP</div>
+        </div>
+      </aside>
+
+      <main id="main">
+        <div id="empty" class="empty">
+          <h1>Build a brain</h1>
+          <p>Define an individual or team, connect MCP sources (GitHub, Grafana, Confluence, or any custom server), point it at Claude via your Portkey key, and synthesize a living knowledge brain.</p>
+        </div>
+
+        <div id="editor" class="editor hidden">
+          <header class="editor-head">
+            <input id="brainName" class="brain-name-input" placeholder="Brain name" />
+            <div class="head-right">
+              <select id="brainType" class="select">
+                <option value="individual">Individual</option>
+                <option value="team">Team</option>
+              </select>
+              <button id="saveBtn" class="btn">Save</button>
+              <button id="deleteBtn" class="btn ghost danger">Delete</button>
+            </div>
+          </header>
+
+          <nav class="tabs">
+            <button class="tab active" data-tab="config">Configure</button>
+            <button class="tab" data-tab="brain">Brain</button>
+            <button class="tab" data-tab="chat">Chat</button>
+          </nav>
+
+          <!-- CONFIGURE -->
+          <section class="tabpane" data-pane="config">
+            <div class="card">
+              <h3>Subject</h3>
+              <label>Description</label>
+              <textarea id="subjDesc" rows="2" placeholder="Who/what is this brain for? e.g. 'Staff engineer on the Payments platform team.'"></textarea>
+              <div class="two-col">
+                <div>
+                  <label>Identities <span class="hint">system=handle, one per line</span></label>
+                  <textarea id="subjIdentities" rows="3" placeholder="github=octocat&#10;slack=U12345"></textarea>
+                </div>
+                <div>
+                  <label>Seed links <span class="hint">one URL per line</span></label>
+                  <textarea id="subjLinks" rows="3" placeholder="https://wiki/team/payments&#10;https://github.com/org/repo"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Connectors <span class="hint">MCP sources the brain explores — enter each source's own key here</span></h3>
+                <div class="add-connector">
+                  <select id="presetSelect" class="select"></select>
+                  <button id="addConnectorBtn" class="btn">+ Add</button>
+                </div>
+              </div>
+              <div id="connectors"></div>
+              <p class="hint empty-connectors" id="noConnectors">No connectors yet. Add GitHub, Grafana, Confluence, or a custom MCP server above. Need help? See the <a href="/docs" target="_blank">integration guide</a>.</p>
+            </div>
+          </section>
+
+          <!-- BRAIN -->
+          <section class="tabpane hidden" data-pane="brain">
+            <div class="brain-actions">
+              <button id="synthBtn" class="btn primary">⟳ Synthesize brain</button>
+              <span id="synthMeta" class="hint"></span>
+            </div>
+            <div id="synthLog" class="synth-log hidden"></div>
+            <article id="brainDoc" class="brain-doc">
+              <p class="muted">Not synthesized yet. Configure sources and click <strong>Synthesize brain</strong>.</p>
+            </article>
+          </section>
+
+          <!-- CHAT -->
+          <section class="tabpane hidden" data-pane="chat">
+            <div id="chatLog" class="chat-log"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" placeholder="Ask the brain… e.g. 'What does this person own?'" autocomplete="off" />
+              <button class="btn primary" type="submit">Send</button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Portkey connection modal -->
+    <div id="portkeyModal" class="modal-overlay hidden">
+      <div class="modal">
+        <h2>Connect Portkey</h2>
+        <p class="hint">Enter once. Every brain uses this Claude credential (Portkey → Bedrock). New here? Read the <a href="/docs" target="_blank">integration guide</a>.</p>
+        <label>Portkey API key <span class="hint" id="pkKeyState"></span></label>
+        <input id="pkKey" type="password" placeholder="pk-..." autocomplete="off" />
+        <label>Virtual key <span class="hint">your Portkey virtual key mapping to Bedrock (account + region)</span></label>
+        <input id="pkVirtual" placeholder="bedrock-virtual-key" autocomplete="off" />
+        <label>Model <span class="hint">Bedrock model id</span></label>
+        <input id="pkModel" placeholder="anthropic.claude-3-5-sonnet-20241022-v2:0" />
+        <div class="two-col">
+          <div>
+            <label>Base URL <span class="hint">optional</span></label>
+            <input id="pkBaseUrl" placeholder="(default Portkey gateway)" />
+          </div>
+          <div>
+            <label>Config id <span class="hint">optional</span></label>
+            <input id="pkConfig" placeholder="(optional)" />
+          </div>
+        </div>
+        <div id="pkStatus" class="pk-status"></div>
+        <div class="modal-actions">
+          <button id="pkTestBtn" class="btn">Test connection</button>
+          <span class="spacer"></span>
+          <button id="pkCancelBtn" class="btn ghost">Cancel</button>
+          <button id="pkSaveBtn" class="btn primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- connector card template -->
+    <template id="connectorTpl">
+      <div class="connector" data-id="">
+        <div class="connector-head">
+          <input class="c-name" placeholder="Connector name" />
+          <span class="c-kind badge"></span>
+          <label class="switch"><input type="checkbox" class="c-enabled" checked /> enabled</label>
+          <button class="btn ghost danger c-remove" title="Remove">✕</button>
+        </div>
+        <label>What it is</label>
+        <input class="c-desc" placeholder="What this source is" />
+        <label>When to use it <span class="hint">tells the brain which use cases to reach for this</span></label>
+        <textarea class="c-usage" rows="2" placeholder="When/why the brain should use this source"></textarea>
+        <div class="transport">
+          <div class="transport-head">
+            <label>Transport</label>
+            <select class="c-transport-type select small">
+              <option value="stdio">stdio (local command)</option>
+              <option value="http">http (streamable)</option>
+              <option value="sse">sse</option>
+            </select>
+          </div>
+          <div class="t-stdio">
+            <label>Command</label>
+            <input class="c-command" placeholder="npx" />
+            <label>Args <span class="hint">one per line</span></label>
+            <textarea class="c-args" rows="2" placeholder="-y&#10;your-mcp-server"></textarea>
+            <label>Env <span class="hint">KEY=value per line</span></label>
+            <textarea class="c-env" rows="2" placeholder="API_TOKEN=..."></textarea>
+          </div>
+          <div class="t-http hidden">
+            <label>URL</label>
+            <input class="c-url" placeholder="https://host/mcp/" />
+            <label>Headers <span class="hint">Key: value per line</span></label>
+            <textarea class="c-headers" rows="2" placeholder="Authorization: Bearer ..."></textarea>
+          </div>
+        </div>
+        <div class="c-note hint"></div>
+      </div>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

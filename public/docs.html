@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brain · Integration Guide</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      body { overflow-y: auto; }
+      .docs { display: grid; grid-template-columns: 260px 1fr; max-width: 1180px; margin: 0 auto; min-height: 100vh; }
+      .toc {
+        position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+        border-right: 1px solid var(--border); padding: 24px 18px;
+      }
+      .toc .back { display: inline-flex; gap: 6px; align-items: center; color: var(--accent-2); text-decoration: none; font-size: 13px; margin-bottom: 18px; }
+      .toc h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 18px 0 8px; }
+      .toc a { display: block; color: var(--text); text-decoration: none; font-size: 13px; padding: 5px 8px; border-radius: 6px; opacity: .82; }
+      .toc a:hover { background: var(--panel-2); opacity: 1; }
+      .content { padding: 40px 56px 120px; line-height: 1.7; max-width: 860px; }
+      .content h1 { font-size: 34px; margin: 0 0 6px; }
+      .content .lede { color: var(--muted); font-size: 16px; margin-bottom: 8px; }
+      .content h2 { font-size: 24px; margin: 46px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); scroll-margin-top: 16px; }
+      .content h3 { font-size: 17px; margin: 28px 0 8px; color: var(--accent-2); }
+      .content p, .content li { color: #d4d7e0; }
+      .content code { background: var(--panel-2); padding: 2px 6px; border-radius: 5px; font-size: 13px; color: #f0c674; }
+      .content pre { background: #0a0b0e; border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+      .content pre code { background: none; color: #d4d7e0; padding: 0; }
+      .content a { color: var(--accent); }
+      .step { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; font-weight: 700; margin-right: 10px; vertical-align: middle; }
+      .callout { border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+      .callout.warn { border-left-color: #f0c674; }
+      .callout.tip { border-left-color: var(--ok); }
+      .callout p { margin: 4px 0; }
+      table.fields { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+      table.fields th, table.fields td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+      table.fields th { color: var(--muted); font-weight: 600; }
+      .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--panel-2); border: 1px solid var(--border); color: var(--accent-2); margin-left: 6px; }
+      .content ul, .content ol { padding-left: 22px; }
+      hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="docs">
+      <nav class="toc">
+        <a class="back" href="/">← Back to app</a>
+        <h4>Overview</h4>
+        <a href="#what">What is a Brain</a>
+        <a href="#how">How it works</a>
+        <a href="#prereqs">Prerequisites</a>
+        <h4>Setup</h4>
+        <a href="#portkey">1 · Connect Portkey</a>
+        <a href="#create">2 · Create a brain</a>
+        <a href="#connectors">3 · Connect sources</a>
+        <a href="#synthesize">4 · Synthesize</a>
+        <a href="#chat">5 · Chat</a>
+        <a href="#serve">6 · Serve to agents (MCP)</a>
+        <h4>Connectors</h4>
+        <a href="#github">GitHub</a>
+        <a href="#grafana">Grafana</a>
+        <a href="#confluence">Confluence</a>
+        <a href="#custom">Custom MCP server</a>
+        <h4>Reference</h4>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#security">Security &amp; data</a>
+        <a href="#tips">Tips for a great brain</a>
+      </nav>
+
+      <main class="content">
+        <h1>Brain — Integration Guide</h1>
+        <p class="lede">Everything you need to connect your sources, point Brain at Claude, and synthesize a living knowledge brain for a person or a team.</p>
+
+        <!-- ───────────────────────── WHAT ───────────────────────── -->
+        <h2 id="what">What is a Brain</h2>
+        <p>A <strong>Brain</strong> is a continuously-updatable knowledge hub for one subject — an <strong>individual</strong> (everything they’ve built, written, and own) or a <strong>team</strong> (its systems, runbooks, and how work gets done). You point Brain at the systems your company already uses, and it compiles a structured, <em>evidence-cited</em> picture of the subject:</p>
+        <ul>
+          <li><strong>Profile</strong> — role, focus areas, narrative.</li>
+          <li><strong>Expertise</strong> — ranked topics, each backed by evidence (PRs, pages, dashboards).</li>
+          <li><strong>Systems &amp; ownership</strong> — what the subject owns or maintains.</li>
+          <li><strong>Notable work</strong> — significant PRs, design docs, dashboards, runbooks.</li>
+          <li><strong>Procedures</strong> — reusable “how X gets done” runbooks.</li>
+          <li><strong>FAQ</strong> &amp; <strong>open questions</strong> — answers a teammate would need, and gaps the brain couldn’t resolve.</li>
+        </ul>
+        <p>The brain is browsable in this app, you can <strong>chat</strong> with it, and it’s exposed <strong>as an MCP server</strong> so any AI agent can consume it.</p>
+
+        <!-- ───────────────────────── HOW ───────────────────────── -->
+        <h2 id="how">How it works</h2>
+        <p>Two ideas do all the work:</p>
+        <p><strong>1. Sources are MCP servers; Brain is the client.</strong> Each connector you add is a <a href="https://modelcontextprotocol.io" target="_blank">Model Context Protocol</a> server (GitHub, Grafana, Confluence, or any custom one). Brain connects to them and exposes their tools to Claude. For each connector you also write <em>what it is</em> and <em>when to use it</em> — that guidance goes straight into the model’s instructions, so it knows which source to reach for.</p>
+        <p><strong>2. One LLM seam: Claude via Portkey → Bedrock.</strong> Every model call goes through the <a href="https://portkey.ai" target="_blank">Portkey</a> gateway, which routes to Claude on Amazon Bedrock using your credential. You connect Portkey <em>once</em>; every brain uses it.</p>
+        <pre><code>You ──define──▶ Brain (individual | team)
+                  │
+   connectors (MCP)            LLM gateway
+GitHub · Grafana · ───▶  Claude ─▶ Portkey ─▶ Bedrock
+Confluence · custom        ▲
+                  │         │  agentic loop:
+                  ▼         │   explore tools → cite evidence → submit
+         Synthesized Brain ─┘
+                  │
+        Hub UI · Chat · Brain-as-MCP-server</code></pre>
+        <p>During synthesis, Claude runs an <strong>agentic loop</strong>: it calls the connector tools to explore the subject’s history, gathers evidence, and finally emits the structured brain. Every claim must cite a source it actually saw.</p>
+
+        <!-- ───────────────────────── PREREQS ───────────────────────── -->
+        <h2 id="prereqs">Prerequisites</h2>
+        <ul>
+          <li><strong>Node.js ≥ 18.17</strong> and this app running (<code>npm install &amp;&amp; npm run dev</code>, then open the printed URL).</li>
+          <li>A <strong>Portkey</strong> account with access to <strong>Claude on Amazon Bedrock</strong> (see step 1).</li>
+          <li>Credentials for each source you connect — <strong>you enter each connector’s own key</strong> when you add it.</li>
+          <li>For Grafana/Confluence/custom stdio servers: the relevant MCP server reachable on the machine running this app (a binary on <code>PATH</code>, <code>uvx</code>, Docker, or a URL). GitHub’s official remote server needs no install.</li>
+        </ul>
+
+        <!-- ───────────────────────── 1 PORTKEY ───────────────────────── -->
+        <h2 id="portkey"><span class="step">1</span>Connect Portkey → Bedrock</h2>
+        <p>You do this <strong>once</strong>. Click <strong>Connect Portkey</strong> (top-left in the app) and fill in three things: a Portkey API key, a virtual key, and a model id.</p>
+
+        <h3>a. Get a Portkey API key</h3>
+        <ol>
+          <li>Sign in at <a href="https://app.portkey.ai" target="_blank">app.portkey.ai</a>.</li>
+          <li>Go to <strong>API Keys</strong> → create one. It looks like <code>pk-…</code>. This authenticates your app to the Portkey gateway.</li>
+        </ol>
+
+        <h3>b. Create a Bedrock virtual key (a.k.a. AI provider / integration)</h3>
+        <p>A <strong>virtual key</strong> securely stores your AWS Bedrock credentials inside Portkey and gives them a short slug you reference instead of pasting AWS secrets here.</p>
+        <ol>
+          <li>In the AWS console, make sure <strong>Bedrock model access</strong> is enabled for the Claude models you want (Bedrock → <em>Model access</em> → request/enable Anthropic Claude).</li>
+          <li>In Portkey → <strong>Virtual Keys</strong> (or <em>Integrations</em>) → <strong>Add</strong> → choose <strong>AWS Bedrock</strong>.</li>
+          <li>Provide your AWS access key id, secret, and <strong>region</strong> (e.g. <code>us-east-1</code>) — the region must be one where your Bedrock Claude access is enabled.</li>
+          <li>Save. Copy the resulting virtual-key slug (e.g. <code>bedrock-prod-9f2a</code>).</li>
+        </ol>
+        <div class="callout tip"><p><strong>Tip:</strong> If your org already manages provider creds through a Portkey <em>Config</em>, you can put the Config id in the optional <em>Config id</em> field and leave the virtual key blank.</p></div>
+
+        <h3>c. Find your Bedrock model id</h3>
+        <p>Use the Bedrock model identifier for Claude, for example:</p>
+        <pre><code>anthropic.claude-3-5-sonnet-20241022-v2:0
+anthropic.claude-3-5-haiku-20241022-v1:0</code></pre>
+        <p>Some regions require an inference-profile prefix (e.g. <code>us.anthropic.claude-3-5-sonnet-20241022-v2:0</code>). If a call fails with a model-access error, try the region-prefixed id.</p>
+
+        <h3>d. Enter and test</h3>
+        <table class="fields">
+          <tr><th>Field</th><th>What to enter</th></tr>
+          <tr><td>Portkey API key</td><td>Your <code>pk-…</code> key.</td></tr>
+          <tr><td>Virtual key</td><td>The Bedrock virtual-key slug from step b.</td></tr>
+          <tr><td>Model</td><td>The Bedrock model id from step c.</td></tr>
+          <tr><td>Base URL <span class="pill">optional</span></td><td>Only for a self-hosted Portkey gateway.</td></tr>
+          <tr><td>Config id <span class="pill">optional</span></td><td>A Portkey Config id, if you use one instead of a virtual key.</td></tr>
+        </table>
+        <p>Click <strong>Test connection</strong> — Brain makes a tiny round-trip to Bedrock. Green means you’re done; the chip turns into <strong>“Portkey connected.”</strong> Click <strong>Save</strong>.</p>
+        <div class="callout warn"><p><strong>Heads-up:</strong> the key is stored server-side in this app’s data dir and is never sent back to the browser (the API returns only a “set” flag). Treat the data directory as sensitive. See <a href="#security">Security &amp; data</a>.</p></div>
+
+        <!-- ───────────────────────── 2 CREATE ───────────────────────── -->
+        <h2 id="create"><span class="step">2</span>Create a brain</h2>
+        <p>Click <strong>+ New brain</strong>, then on the <strong>Configure</strong> tab set:</p>
+        <table class="fields">
+          <tr><th>Field</th><th>Notes</th></tr>
+          <tr><td>Name &amp; Type</td><td><strong>Individual</strong> (a person) or <strong>Team</strong> (a group + the systems it owns).</td></tr>
+          <tr><td>Description</td><td>One or two sentences of context, e.g. <em>“Staff engineer on the Payments platform team, owns the ledger service.”</em> This anchors the synthesis.</td></tr>
+          <tr><td>Identities</td><td>The subject’s handles, one per line as <code>system=handle</code> — e.g. <code>github=octocat</code>. Critical for correct attribution.</td></tr>
+          <tr><td>Seed links</td><td>URLs worth reading (a team wiki home, a key repo, a dashboard). Brain can fetch these directly.</td></tr>
+        </table>
+        <p>Click <strong>Save</strong>. Now add sources.</p>
+
+        <!-- ───────────────────────── 3 CONNECTORS ───────────────────────── -->
+        <h2 id="connectors"><span class="step">3</span>Connect sources</h2>
+        <p>In the <strong>Connectors</strong> card, pick a preset (GitHub / Grafana / Confluence) or <strong>Custom MCP server</strong> and click <strong>+ Add</strong>. Each connector card has:</p>
+        <ul>
+          <li><strong>What it is</strong> and <strong>When to use it</strong> — the guidance Claude uses to decide when to reach for this source. Presets come pre-filled; edit to match your setup.</li>
+          <li><strong>Transport</strong> — how Brain connects: <code>stdio</code> (a local command), <code>http</code> (a streamable URL), or <code>sse</code>.</li>
+          <li><strong>The connector’s own key</strong> — entered right here, in the transport’s header/env fields. Brain stores it with the brain.</li>
+        </ul>
+        <p>See the per-connector sections below for exact values. After adding connectors, click <strong>Save</strong>.</p>
+
+        <!-- ───────────────────────── 4 SYNTH ───────────────────────── -->
+        <h2 id="synthesize"><span class="step">4</span>Synthesize</h2>
+        <p>Open the <strong>Brain</strong> tab and click <strong>⟳ Synthesize brain</strong>. A live log streams what’s happening: connecting to each source, every tool call Claude makes, and a preview of each result. When it finishes (<em>“✓ Brain synthesized”</em>), the compiled brain renders below with citations.</p>
+        <div class="callout tip"><p><strong>Tip:</strong> Re-run synthesis any time — after adding a source, or just to refresh. It rebuilds from the current state of your sources.</p></div>
+
+        <!-- ───────────────────────── 5 CHAT ───────────────────────── -->
+        <h2 id="chat"><span class="step">5</span>Chat with the brain</h2>
+        <p>The <strong>Chat</strong> tab answers questions about the subject. It uses the compiled knowledge for stable facts and reaches into the <em>live</em> connected sources for anything fresh or specific (“what did they ship last week?”). Answers cite their sources, and a footnote lists which tools were consulted.</p>
+
+        <!-- ───────────────────────── 6 SERVE ───────────────────────── -->
+        <h2 id="serve"><span class="step">6</span>Serve the brain to agents (MCP)</h2>
+        <p>Any synthesized brain can be mounted as an MCP server over stdio, so agents like Claude Desktop or Claude Code can consume it. Find the brain’s id in the app URL (or in <code>data/brains.json</code>) and run:</p>
+        <pre><code>npx tsx src/brainMcpServer.ts &lt;brainId&gt;</code></pre>
+        <p>It exposes three tools: <code>brain_get_profile</code>, <code>brain_search</code>, and <code>brain_ask</code> (which uses the global Portkey credential to answer with live lookups). To register it in <strong>Claude Desktop</strong>, add to its MCP config:</p>
+        <pre><code>{
+  "mcpServers": {
+    "ayush-brain": {
+      "command": "npx",
+      "args": ["tsx", "src/brainMcpServer.ts", "&lt;brainId&gt;"],
+      "cwd": "/absolute/path/to/brain"
+    }
+  }
+}</code></pre>
+        <div class="callout warn"><p><strong>Note:</strong> the MCP server reads brains and the Portkey credential from this app’s data dir. If you set a custom <code>BRAIN_DATA_DIR</code>, pass the same value in the server’s environment.</p></div>
+
+        <hr />
+
+        <!-- ───────────────────────── GITHUB ───────────────────────── -->
+        <h2 id="github">Connector · GitHub</h2>
+        <p>Uses GitHub’s official <strong>remote</strong> MCP server — no install required.</p>
+        <table class="fields">
+          <tr><th>Field</th><th>Value</th></tr>
+          <tr><td>Transport</td><td><code>http</code></td></tr>
+          <tr><td>URL</td><td><code>https://api.githubcopilot.com/mcp/</code></td></tr>
+          <tr><td>Header</td><td><code>Authorization: Bearer &lt;YOUR_GITHUB_TOKEN&gt;</code></td></tr>
+        </table>
+        <h3>Getting a token</h3>
+        <ol>
+          <li>GitHub → <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong>.</li>
+          <li>Grant <strong>read</strong> access to the relevant repositories: Contents, Pull requests, Issues, Metadata (and Members/read for org/team brains).</li>
+          <li>Paste the token into the <code>Authorization</code> header value, replacing the placeholder.</li>
+        </ol>
+        <p><strong>When to use it:</strong> discovering the subject’s authored/reviewed code, the systems they built, their primary languages, and what they’re trusted to review.</p>
+
+        <!-- ───────────────────────── GRAFANA ───────────────────────── -->
+        <h2 id="grafana">Connector · Grafana</h2>
+        <p>Uses Grafana Labs’ <code>mcp-grafana</code> server.</p>
+        <table class="fields">
+          <tr><th>Field</th><th>Value</th></tr>
+          <tr><td>Transport</td><td><code>stdio</code> (or <code>http</code> if you run it as a service)</td></tr>
+          <tr><td>Command</td><td><code>mcp-grafana</code></td></tr>
+          <tr><td>Env</td><td><code>GRAFANA_URL=https://your-org.grafana.net</code><br/><code>GRAFANA_API_KEY=&lt;service-account-token&gt;</code></td></tr>
+        </table>
+        <h3>Setup</h3>
+        <ol>
+          <li>Install the binary so it’s on <code>PATH</code> (see the <a href="https://github.com/grafana/mcp-grafana" target="_blank">mcp-grafana</a> repo) on the machine running this app.</li>
+          <li>In Grafana, create a <strong>service account</strong> with Viewer role and generate a token.</li>
+          <li>Fill in <code>GRAFANA_URL</code> and <code>GRAFANA_API_KEY</code> in the connector’s Env field.</li>
+        </ol>
+        <p><strong>When to use it:</strong> finding which dashboards and alerts the subject/team owns, the services and SLOs they monitor, and on-call signal. (Brain reads structure and descriptions, not raw time-series.)</p>
+
+        <!-- ───────────────────────── CONFLUENCE ───────────────────────── -->
+        <h2 id="confluence">Connector · Confluence</h2>
+        <p>Uses the <code>mcp-atlassian</code> server via <code>uvx</code> (install <a href="https://docs.astral.sh/uv/" target="_blank">uv</a>) or Docker.</p>
+        <table class="fields">
+          <tr><th>Field</th><th>Value</th></tr>
+          <tr><td>Transport</td><td><code>stdio</code></td></tr>
+          <tr><td>Command</td><td><code>uvx</code></td></tr>
+          <tr><td>Args</td><td><code>mcp-atlassian</code></td></tr>
+          <tr><td>Env</td><td><code>CONFLUENCE_URL=https://your-org.atlassian.net/wiki</code><br/><code>CONFLUENCE_USERNAME=you@org.com</code><br/><code>CONFLUENCE_API_TOKEN=&lt;atlassian-api-token&gt;</code></td></tr>
+        </table>
+        <h3>Setup</h3>
+        <ol>
+          <li>Create an Atlassian API token at <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">id.atlassian.com</a>.</li>
+          <li>Fill in your wiki URL, username (email), and the token in the Env field.</li>
+        </ol>
+        <p><strong>When to use it:</strong> finding docs the subject authored or maintains, extracting runbooks/procedures, and reconciling what docs claim against what code and incidents actually show.</p>
+
+        <!-- ───────────────────────── CUSTOM ───────────────────────── -->
+        <h2 id="custom">Connector · Custom MCP server</h2>
+        <p>Point Brain at <strong>any</strong> MCP server — an internal incident DB, a metrics tool, a CRM, anything that speaks MCP. This is the most powerful option.</p>
+        <h3>Choosing a transport</h3>
+        <table class="fields">
+          <tr><th>Transport</th><th>Use when</th><th>Fields</th></tr>
+          <tr><td><code>stdio</code></td><td>The server runs as a local command/process.</td><td>Command, Args (one per line), Env (<code>KEY=value</code> per line).</td></tr>
+          <tr><td><code>http</code></td><td>The server exposes a streamable-HTTP endpoint.</td><td>URL, Headers (<code>Key: value</code> per line).</td></tr>
+          <tr><td><code>sse</code></td><td>The server uses Server-Sent Events.</td><td>URL, Headers.</td></tr>
+        </table>
+        <p>Example stdio config:</p>
+        <pre><code>Command:  npx
+Args:     -y
+          @your-org/incident-mcp-server
+Env:      INCIDENT_API_TOKEN=...</code></pre>
+        <div class="callout"><p><strong>The two fields that matter most</strong> for a custom server are <em>What it is</em> and <em>When to use it</em>. Be concrete — e.g. “Internal incident database. Use to look up past incidents the subject was paged for and how they resolved them.” Claude relies on this to decide when to call the server.</p></div>
+
+        <hr />
+
+        <!-- ───────────────────────── TROUBLESHOOTING ───────────────────────── -->
+        <h2 id="troubleshooting">Troubleshooting</h2>
+        <table class="fields">
+          <tr><th>Symptom</th><th>Likely cause &amp; fix</th></tr>
+          <tr><td>Portkey test fails with auth error</td><td>Wrong <code>pk-…</code> key, or the virtual key isn’t linked to valid AWS creds. Re-check both in Portkey.</td></tr>
+          <tr><td>Model-access / “model not found” error</td><td>Bedrock access for that Claude model isn’t enabled in your region, or the model id is wrong. Enable model access in the Bedrock console; try the region-prefixed id (<code>us.anthropic.…</code>).</td></tr>
+          <tr><td>“Could not connect &lt;connector&gt;” in the synth log</td><td>For stdio: the command isn’t installed / not on <code>PATH</code> on this machine. For http/sse: bad URL or the auth header/token is wrong.</td></tr>
+          <tr><td>Brain is thin / mostly open questions</td><td>Identities missing or wrong (attribution failed), or sources too narrow. Add the right <code>system=handle</code> identities and more connectors, then re-synthesize.</td></tr>
+          <tr><td>Synthesis stops early</td><td>It hit the round cap (bounded on purpose). Narrow the subject description or connect more targeted sources. Caps live in <code>src/config.ts</code>.</td></tr>
+          <tr><td>Rate-limit errors mid-run</td><td>Bedrock throttling. Retry; consider a higher-quota model/region in Portkey.</td></tr>
+        </table>
+
+        <!-- ───────────────────────── SECURITY ───────────────────────── -->
+        <h2 id="security">Security &amp; data</h2>
+        <ul>
+          <li>This is a <strong>single-user, local tool</strong>. Brain config, connector keys, and your Portkey credential are stored in the app’s data directory (<code>data/</code> by default, or <code>BRAIN_DATA_DIR</code>).</li>
+          <li>The API <strong>redacts the Portkey key</strong> in responses (returns only a “set” flag), but connector keys live in plain config — treat the data dir as sensitive and don’t commit it (it’s git-ignored).</li>
+          <li>Brain only sees what the credentials you provide can see. Scope tokens to read-only and to just the repos/spaces/dashboards you intend.</li>
+          <li>A production deployment would add real auth, per-user credentials, encrypted secrets, and tenant isolation.</li>
+        </ul>
+
+        <!-- ───────────────────────── TIPS ───────────────────────── -->
+        <h2 id="tips">Tips for a great brain</h2>
+        <ul>
+          <li><strong>Nail the identities.</strong> Correct handles are the single biggest lever on quality — they’re how Claude attributes work to the subject.</li>
+          <li><strong>Write sharp connector guidance.</strong> “When to use it” steers exploration; vague guidance yields a vague brain.</li>
+          <li><strong>Start narrow, then widen.</strong> One or two well-scoped sources produce a cleaner first brain than ten noisy ones. Add more and re-synthesize.</li>
+          <li><strong>Use seed links</strong> for the few canonical pages that define the subject (team charter, architecture doc, primary repo).</li>
+          <li><strong>Re-synthesize regularly.</strong> The brain reflects your sources at synthesis time; refresh it as the work evolves.</li>
+        </ul>
+
+        <p style="margin-top:48px"><a href="/">← Back to the app</a></p>
+      </main>
+    </div>
+  </body>
+</html>
